@@ -1,64 +1,70 @@
-window.INVITE = {
-  "image": "assets/convite.webp",
-  "video": "assets/abertura.mp4",
-  "eventName": "Daianna & Neto",
-  "phone": "",
-  "date": "",
-  "pix": "",
-  "items": {
-    "count": {
-      "enabled": true,
-      "x": 20,
-      "y": 10,
-      "w": 60,
-      "h": 2,
-      "font": 20,
-      "url": ""
+window.CONFIG = {
+  "nome": "Daianna & Neto",
+  "whatsapp": {
+    "numero": ""
+  },
+  "telas": {
+    "video": true,
+    "counter": true,
+    "confirm": true,
+    "cerimonia": true,
+    "recepcao": true,
+    "album": true,
+    "pix": true
+  },
+  "links": {
+    "cerimonia": "",
+    "recepcao": "",
+    "album": ""
+  },
+  "pix": {
+    "chave": ""
+  },
+  "contagem": {
+    "dataEvento": "",
+    "corNumero": "#53623d",
+    "corLegenda": "#53623d"
+  },
+  "textos": {
+    "abrir": "Toque para abrir",
+    "pularVideo": "Pular vídeo"
+  },
+  "hotspots": {
+    "counter": {
+      "left": 20,
+      "top": 10,
+      "width": 60,
+      "height": 2
     },
-    "rsvp": {
-      "enabled": true,
-      "x": 20,
-      "y": 24,
-      "w": 60,
-      "h": 2,
-      "font": 20,
-      "url": ""
+    "confirm": {
+      "left": 20,
+      "top": 24,
+      "width": 60,
+      "height": 2
     },
-    "pix": {
-      "enabled": true,
-      "x": 20,
-      "y": 38,
-      "w": 60,
-      "h": 2,
-      "font": 20,
-      "url": ""
+    "cerimonia": {
+      "left": 20,
+      "top": 38,
+      "width": 60,
+      "height": 2
     },
-    "ceremony": {
-      "enabled": true,
-      "x": 20,
-      "y": 52,
-      "w": 60,
-      "h": 2,
-      "font": 20,
-      "url": ""
-    },
-    "reception": {
-      "enabled": true,
-      "x": 20,
-      "y": 66,
-      "w": 60,
-      "h": 2,
-      "font": 20,
-      "url": ""
+    "recepcao": {
+      "left": 20,
+      "top": 52,
+      "width": 60,
+      "height": 2
     },
     "album": {
-      "enabled": true,
-      "x": 20,
-      "y": 80,
-      "w": 60,
-      "h": 2,
-      "font": 20,
-      "url": ""
+      "left": 20,
+      "top": 66,
+      "width": 60,
+      "height": 2
+    },
+    "pix": {
+      "left": 20,
+      "top": 80,
+      "width": 60,
+      "height": 2
     }
   }
 };

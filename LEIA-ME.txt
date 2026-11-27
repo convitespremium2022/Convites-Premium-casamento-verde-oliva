@@ -1,4 +1,1 @@
-Daianna & Neto — Convite Infinito V5
-https://convitespremium2022.github.io/Convites-Premium-casamento-verde-oliva/
-Editor: https://convitespremium2022.github.io/Convites-Premium-casamento-verde-oliva/?editor=1
-Substitua assets/convite.webp, assets/opening.webp e assets/abertura.mp4 pelas mídias definitivas. Preview JPEG 1200 x 630 incluído. Configure data, WhatsApp, Pix e links no editor ou config.js. Exporte config.js e substitua o arquivo na raiz antes de publicar. O editor não tem autenticação; alterações locais não modificam o GitHub.
+V6 — baseada na interface Maria Eduarda. Substitua as quatro mídias provisórias em assets. Configure data, telefone, links e Pix no config.js. Abra ?editor=1, selecione área, clique Posicionar com scroll, role e clique na arte. Arraste ou redimensione pela bolinha. Salvar neste navegador mantém o rascunho apenas no editor. Copiar código ou Baixar config.js exporta o arquivo completo para substituir no GitHub. Resetar apaga rascunho. Editor sem autenticação, não altera o servidor. Preview JPEG 1200x630.

@@ -1,19 +1,176 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daianna &amp; Neto</title><link rel="canonical" href="https://convitespremium2022.github.io/Convites-Premium-casamento-verde-oliva/"><meta property="og:url" content="https://convitespremium2022.github.io/Convites-Premium-casamento-verde-oliva/"><meta property="og:type" content="website"><meta property="og:title" content="Daianna &amp; Neto"><meta property="og:description" content="Convite de casamento • Clique para abrir o convite."><meta property="og:image" content="https://convitespremium2022.github.io/Convites-Premium-casamento-verde-oliva/assets/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><style>
-*{box-sizing:border-box}body{margin:0;background:#181818;font:16px system-ui}#art{container-type:inline-size;position:relative;width:100%;max-width:600px;margin:auto}#art img{width:100%;display:block}#demo{aspect-ratio:28/304.8;background:linear-gradient(#eee1ce,#bda68b,#eee1ce);text-align:center;padding-top:80px;color:#634d38} .zone{position:absolute;border:0;background:transparent;cursor:pointer;color:#493522;padding:0}.edit .zone{border:2px dashed #1679e8;background:#ffffff99;touch-action:none}.edit .zone:after{content:attr(data-label);font-size:12px}.edit .zone span{position:absolute;bottom:0;right:0;width:18px;height:18px;background:#1679e8;cursor:nwse-resize}#panel{position:fixed;top:0;right:0;width:min(340px,46vw);max-height:100dvh;overflow:auto;background:white;padding:12px;z-index:5;box-shadow:0 0 20px #0005}input,select,button{font:inherit}#panel input:not([type=checkbox]),#panel select{width:100%;margin:4px 0}button{cursor:pointer}#intro{position:fixed;inset:0;background:#111;z-index:10;display:grid;place-items:center}video{max-width:100%;max-height:100dvh}dialog{border:0;border-radius:18px;padding:25px;max-width:90vw;text-align:center}dialog button{padding:12px;margin:5px;border:0;border-radius:10px;background:#eee1ce}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px;border-radius:10px;z-index:20} [hidden]{display:none!important}
-</style><body><div id="intro" hidden><img id="opening" src="assets/opening.webp" alt="Capa do convite" style="position:absolute;width:100%;height:100%;object-fit:contain"><video id="video" playsinline hidden></video><button id="start" style="position:absolute;bottom:12%">Abrir convite</button><button id="skip" style="position:absolute;top:15px;right:15px">Pular</button></div><main id="art"><img id="image" alt="Convite" hidden><div id="demo">Convite Infinito<br>Arte de teste</div></main><aside id="panel" hidden><b>Editor • Convite Infinito</b><p>Selecione um elemento, role a página e clique na arte para posicionar.</p><label>Arte local<input id="pickImage" type="file" accept="image/*"></label><label>Vídeo local<input id="pickVideo" type="file" accept="video/*"></label><label>Elemento<select id="sel"></select></label><label><input id="enabled" type="checkbox"> Ativado</label><button id="place">Posicionar na arte</button><div id="fields"></div><label>Nome do evento<input id="eventName"></label><label>WhatsApp (DDI + DDD)<input id="phone"></label><label>Data ISO com fuso<input id="date" placeholder="2027-01-30T19:00:00-03:00"></label><label>Chave Pix<input id="pix"></label><button id="save">Salvar neste navegador</button><button id="export">Exportar config.js</button><label>Importar configuração<input id="import" type="file" accept=".json,.js"></label><button id="preview">Prévia / editor</button></aside><dialog id="rsvp"><h2>Confirmação de presença</h2><p>Você estará conosco?</p><button id="yes">Vou à festa</button><button id="no">Não vou à festa</button><button onclick="rsvp.close()">Voltar</button></dialog><div id="toast" hidden></div><script src="config.js"></script><script>
-const $=id=>document.getElementById(id), edit=new URLSearchParams(location.search).has('editor'), labels={count:'Contagem regressiva',rsvp:'Confirmação',pix:'Copiar Pix',ceremony:'Cerimônia',reception:'Recepção',album:'Álbum'};
-let c=structuredClone(window.INVITE), placing=false, preview=false, localVideo='';
-if(edit){try{let s=localStorage.getItem('infinito:'+location.pathname);if(s)c=JSON.parse(s)}catch{} $('panel').hidden=false;document.body.classList.add('edit');}
-function toast(t){$('toast').textContent=t;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2500)}
-function media(){let im=$('image');im.onload=()=>{im.hidden=false;$('demo').hidden=true};im.onerror=()=>{im.hidden=true;$('demo').hidden=false};im.src=c.image;}
-media();
-function countdown(){let n=Math.max(0,Math.floor((Date.parse(c.date)-Date.now())/1000));return Number.isFinite(n)?[Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(' : '):'00 : 00 : 00 : 00'}
-function action(k){if(k==='rsvp')$('rsvp').showModal();else if(k==='pix'){if(!c.pix)return toast('Pix não configurado');(navigator.clipboard?navigator.clipboard.writeText(c.pix):Promise.reject()).then(()=>toast('Chave Pix copiada!')).catch(()=>prompt('Copie a chave Pix:',c.pix))}else if(k!=='count'){let u=c.items[k].url;if(/^https?:\/\//i.test(u))window.open(u,'_blank','noopener');else toast('Link não configurado')}}
-function render(){document.querySelectorAll('.zone').forEach(z=>z.remove());for(let [k,v] of Object.entries(c.items)){if(!v.enabled)continue;let z=document.createElement('button');z.className='zone';z.dataset.label=labels[k];z.setAttribute('aria-label',labels[k]);z.style.cssText=`left:${v.x}%;top:${v.y}%;width:${v.w}%;height:${v.h}%;`;if(k==='count'){z.textContent=countdown();z.style.fontSize=(v.font/600*100)+'cqw';z.id='counter'}if(edit&&!preview){let handle=document.createElement('span');z.append(handle);z.onpointerdown=e=>{if(placing)return;e.preventDefault();$('sel').value=k;sync();let resize=e.target===handle,rect=$('art').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,old={...v};z.setPointerCapture(e.pointerId);z.onpointermove=a=>{let dx=(a.clientX-sx)/rect.width*100,dy=(a.clientY-sy)/rect.height*100;if(resize){v.w=Math.max(.5,Math.min(100-v.x,old.w+dx));v.h=Math.max(.1,Math.min(100-v.y,old.h+dy))}else{v.x=Math.max(0,Math.min(100-v.w,old.x+dx));v.y=Math.max(0,Math.min(100-v.h,old.y+dy))}Object.assign(z.style,{left:v.x+'%',top:v.y+'%',width:v.w+'%',height:v.h+'%'})};z.onpointerup=()=>{z.onpointermove=null;sync()}}}else z.onclick=()=>action(k);$('art').append(z)}}
-setInterval(()=>{let z=$('counter');if(z&&z.firstChild)z.firstChild.nodeValue=countdown()},1000);
-function sync(){let k=$('sel').value,v=c.items[k];$('enabled').checked=v.enabled;$('fields').replaceChildren();for(let key of ['x','y','w','h',...(k==='count'?['font']:['url'])]){if(key==='url'&&!['ceremony','reception','album'].includes(k))continue;let l=document.createElement('label');l.textContent=({x:'X (%)',y:'Y (%)',w:'Largura (%)',h:'Altura (%)',font:'Fonte (px)',url:'Link'})[key];let i=document.createElement('input');i.value=v[key]??'';i.onchange=()=>{if(key==='url')v[key]=i.value;else if(Number.isFinite(+i.value))v[key]=Math.max(0,+i.value);render()};l.append(i);$('fields').append(l)}}
-if(edit){for(let k in labels)$('sel').add(new Option(labels[k],k));$('sel').onchange=sync;$('enabled').onchange=()=>{c.items[$('sel').value].enabled=$('enabled').checked;render()};$('place').onclick=()=>{placing=true;toast('Role e clique na posição desejada')};$('art').addEventListener('click',e=>{if(!placing)return;e.stopPropagation();let r=$('art').getBoundingClientRect(),v=c.items[$('sel').value];v.enabled=true;v.x=Math.max(0,Math.min(100-v.w,(e.clientX-r.left)/r.width*100));v.y=Math.max(0,Math.min(100-v.h,(e.clientY-r.top)/r.height*100));placing=false;sync();render()},true);function general(){for(let k of ['eventName','phone','date','pix']){$(k).value=c[k];$(k).oninput=()=>c[k]=$(k).value}}general();sync();$('pickImage').onchange=e=>{let f=e.target.files[0];if(f)$('image').src=URL.createObjectURL(f)};$('pickVideo').onchange=e=>{let f=e.target.files[0];if(f){localVideo=URL.createObjectURL(f);toast('Vídeo selecionado para teste')}};$('save').onclick=()=>{localStorage.setItem('infinito:'+location.pathname,JSON.stringify(c));toast('Configuração salva')};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.INVITE = '+JSON.stringify(c,null,2)+';'],{type:'text/javascript'}));a.download='config.js';a.click()};$('import').onchange=async e=>{try{let d=JSON.parse((await e.target.files[0].text()).replace(/^\s*window\.INVITE\s*=\s*/, '').replace(/;\s*$/, ''));if(!Object.keys(labels).every(k=>d.items?.[k]))throw Error();c=d;general();sync();render();media()}catch{toast('JSON inválido')}};$('preview').onclick=()=>{preview=!preview;document.body.classList.toggle('edit',!preview);render();if(preview)intro(localVideo||c.video)}}
-function intro(src){let v=$('video');v.src=src;v.hidden=true;$('opening').hidden=false;$('start').hidden=false;$('intro').hidden=false;function finish(){v.pause();$('intro').hidden=true;window.scrollTo(0,0)}$('start').onclick=()=>{v.hidden=false;v.play().then(()=>{$('opening').hidden=true;$('start').hidden=true}).catch(()=>{v.hidden=true;toast('Vídeo indisponível');finish()})};v.onended=$('skip').onclick=finish;v.onerror=()=>{if(!$('start').hidden)return;finish()}}
-function reply(yes){if(!c.phone)return toast('WhatsApp não configurado');let msg=(yes?'Vou à festa':'Não vou à festa')+(c.eventName?' de '+c.eventName:'');window.open('https://wa.me/'+c.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank','noopener');$('rsvp').close()}
-$('yes').onclick=()=>reply(true);$('no').onclick=()=>reply(false);render();if(!edit&&c.video)intro(c.video);
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+    .screen{position:fixed;inset:0;display:none;background:#000;align-items:center;justify-content:center;overflow:hidden}
+    .screen.active{display:flex}
+    .screen::before{content:"";position:absolute;inset:-24px;background:var(--bg-img) center/cover no-repeat;filter:blur(18px);transform:scale(1.08);opacity:.55}
+    .stage{position:relative;z-index:1;height:100%;max-height:100svh;aspect-ratio:941/1672;max-width:100vw}
+    .art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;z-index:1}
+    #opening{cursor:pointer;--bg-img:url('assets/opening.webp')}
+    #mainScreen{--bg-img:url('assets/principal.webp')}
+    #giftScreen{--bg-img:url('assets/presentes.webp')}
+    #dressScreen{--bg-img:url('assets/dresscode.webp')}
+    #manualScreen{--bg-img:url('assets/manual.webp')}
+    #countdownScreen{--bg-img:url('assets/contagem.webp')}
+    #videoScreen{--bg-img:url('assets/principal.webp')}
+    #videoPlayer{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;background:#000}
+    .hotspot{position:absolute;border:0;background:transparent;cursor:pointer;z-index:5}
+    .pix-copy{position:absolute;border:0;background:transparent;cursor:pointer;z-index:6}
+    .copy-toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);z-index:50;background:rgba(0,0,0,.84);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.2s ease;white-space:nowrap}
+    .copy-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .countdown-box{position:absolute;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;column-gap:var(--count-gap,8px);padding:var(--count-padding,8px);text-align:center;color:var(--count-number,#fff);font-variant-numeric:tabular-nums;overflow:visible}
+    .countdown-item{width:100%;min-width:0;text-shadow:0 2px 8px rgba(0,0,0,.48);display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .countdown-value{display:block;font-size:var(--count-value-size,34px);font-weight:900;line-height:1;white-space:nowrap}
+    .countdown-label{display:block;margin-top:var(--count-label-gap,5px);font-size:var(--count-label-size,11px);font-weight:800;line-height:1.15;letter-spacing:.08em;text-transform:uppercase;color:var(--count-label,#fff);white-space:nowrap}
+    .countdown-message{font-size:clamp(18px,4.4vw,38px);font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.48)}
+    body.editor-on .countdown-box{background:rgba(255,170,40,.22);outline:2px solid rgba(255,255,255,.95);border-radius:10px}
+    body.editor-on .countdown-box::before{content:"Contador";position:absolute;left:6px;top:6px;background:#fff;color:#7b3650;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800;box-shadow:0 2px 8px #0004}
+    body.editor-on .countdown-box.selected{background:rgba(50,180,255,.28);outline:3px solid #fff}
+    body.editor-on .countdown-box .resize{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;background:#fff;border:2px solid #7b3650;border-radius:50%;box-shadow:0 2px 8px #0006}
+    .back{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;z-index:10;border:0;border-radius:999px;padding:10px 14px;background:var(--back-bg,rgba(255,255,255,.76));color:var(--back-color,#6b3a21);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}
+    .back.text-hidden{background:transparent!important;color:transparent!important;box-shadow:none!important;padding:0!important}
+    body.editor-on .back{outline:2px dashed rgba(255,255,255,.95);background:rgba(70,160,255,.28)!important;color:#fff!important;box-shadow:none}
+    body.editor-on .back::after{content:attr(data-label);position:absolute;left:4px;top:4px;background:#fff;color:#7b3650;border-radius:999px;padding:3px 7px;font-size:11px;font-weight:800;white-space:nowrap}
+    body.editor-on .back.selected{outline:3px solid #fff}
+    body.editor-on .back .resize{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;background:#fff;border:2px solid #7b3650;border-radius:50%;box-shadow:0 2px 8px #0006}
+    .skip{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:10;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.45);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+    .loading{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 8px #000;font-size:14px;opacity:.85}
+    .tap-btn{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:6;border:1px solid rgba(255,255,255,.72);border-radius:999px;padding:12px 22px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 5px rgba(0,0,0,.55);box-shadow:0 8px 22px rgba(0,0,0,.20);animation:pulse 1.8s ease-in-out infinite}
+    .music-unlock{display:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:12;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:11px 18px;background:rgba(255,255,255,.20);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 1px 5px rgba(0,0,0,.55);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+    body.need-music #musicUnlock{display:block}
+    .fade-out{animation:fadeOut .75s ease forwards}.fade-in{animation:fadeIn .75s ease forwards}
+    @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1);opacity:.88}50%{transform:translateX(-50%) scale(1.035);opacity:1}}
+    @keyframes fadeOut{to{opacity:0;filter:blur(8px)}}@keyframes fadeIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+    body.editor-on .hotspot{background:rgba(255,70,120,.22);outline:2px solid rgba(255,255,255,.9);border-radius:10px}
+    body.editor-on .hotspot::after{content:attr(data-label);position:absolute;left:6px;top:6px;background:#fff;color:#7b3650;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800;box-shadow:0 2px 8px #0004;white-space:nowrap}
+    body.editor-on .hotspot.selected{background:rgba(50,180,255,.28);outline:3px solid #fff}
+    body.editor-on .hotspot .resize{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;background:#fff;border:2px solid #7b3650;border-radius:50%;box-shadow:0 2px 8px #0006}
+    /* PIX: hotspot independente e visível somente no editor */
+    body.editor-on .pix-copy{background:rgba(255,170,40,.28);outline:2px solid rgba(255,255,255,.95);border-radius:10px;z-index:11}
+    body.editor-on .pix-copy::after{content:attr(data-label);position:absolute;left:6px;top:6px;background:#fff;color:#7b3650;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:800;box-shadow:0 2px 8px #0004;white-space:nowrap}
+    body.editor-on .pix-copy.selected{background:rgba(50,180,255,.32);outline:3px solid #fff}
+    body.editor-on .pix-copy .resize{position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;background:#fff;border:2px solid #7b3650;border-radius:50%;box-shadow:0 2px 8px #0006}
+    .editor-panel{
+  display:none;
+  position:fixed;
+  left:12px;
+  right:12px;
+  top:12px;
+  bottom:auto;
+  z-index:50;
+  max-width:560px;
+  margin:auto;
+  background:rgba(255,255,255,.94);
+  color:#4b2634;
+  border-radius:18px;
+  padding:12px;
+  box-shadow:0 12px 34px #0006;
+  font-size:13px;
+}
+    .editor-drag-handle{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:move;touch-action:none;user-select:none;padding:2px 2px 8px;border-bottom:1px solid rgba(213,168,183,.65)}
+    .editor-drag-handle button{cursor:pointer;flex:0 0 auto;padding:6px 9px!important;font-size:12px}
+    .editor-panel.dragging{opacity:.96;box-shadow:0 16px 42px #0008}
+    body.editor-on .editor-panel{display:block}.editor-panel b{font-size:14px}.editor-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.editor-panel button,.editor-panel select,.editor-panel input{border:1px solid #d5a8b7;border-radius:10px;padding:8px;background:#fff;color:#4b2634;font-weight:700}.editor-panel input{width:74px}.editor-panel textarea{width:100%;height:78px;margin-top:8px;border:1px solid #d5a8b7;border-radius:10px;padding:8px;font-size:12px}.editor-mini{opacity:.75;font-size:12px;margin-top:6px}.edit-open{display:none;position:fixed;right:12px;bottom:12px;z-index:45;border:0;border-radius:999px;padding:10px 13px;background:rgba(255,255,255,.88);color:#6b3a21;font-weight:800;box-shadow:0 4px 16px #0004}body.can-edit .edit-open{display:block}body.editor-on .edit-open{display:none}
+
+    .rsvp-overlay{position:fixed;inset:0;z-index:1000;background:rgba(21,12,23,.72);display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+    .rsvp-overlay.open{display:flex}
+    .rsvp-card{width:min(100%,420px);max-height:calc(100dvh - 36px);overflow:auto;background:#fffafc;color:#573446;border:1px solid #efd4df;border-radius:24px;padding:24px;box-shadow:0 18px 65px #0008;font-family:Georgia,serif;position:relative;text-align:center}
+    .rsvp-card h2{font-size:25px;margin:8px 22px 12px;color:#874a67}.rsvp-card p{font-size:15px;line-height:1.5}
+    .rsvp-card button,.rsvp-card select,.rsvp-card input{font:inherit}
+    .rsvp-close{position:absolute;right:12px;top:10px;background:transparent;border:0;font-size:27px;color:#874a67;cursor:pointer}
+    .rsvp-action{display:block;width:100%;border:0;border-radius:13px;padding:13px 12px;margin:11px 0;background:#a65d7e;color:white;font-weight:bold;cursor:pointer}
+    .rsvp-action.secondary{background:#f5e7ed;color:#743c58;border:1px solid #e4c6d4}
+    .rsvp-card label{display:block;text-align:left;margin:12px 0 5px;font-size:14px;font-weight:bold}
+    .rsvp-card input,.rsvp-card select{display:block;width:100%;padding:12px;border:1px solid #d9afc1;border-radius:10px;background:white;color:#49313d;font-size:16px}
+    .rsvp-card .rsvp-error{color:#9a2344;font-size:13px;min-height:18px}
+    body.rsvp-open{overflow:hidden}
+  
+html,body{height:auto;overflow:auto;background:#000}body.intro-lock{overflow:hidden}#mainStage{position:relative;width:min(100%,600px);margin:auto;container-type:inline-size}#mainStage>img{display:block;width:100%;height:auto} .screen{z-index:30} .editor-panel{max-height:85dvh;overflow:auto} .editor-panel input[type=checkbox]{width:auto} .editor-panel input[type=number]{width:65px} .hotspot{touch-action:none} .countdown-box{grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:2px;touch-action:none} .countdown-value{font-size:clamp(10px,5cqw,30px)} .countdown-label{font-size:clamp(7px,2cqw,12px);letter-spacing:0} [hidden]{display:none!important} body.placing #mainStage{cursor:crosshair} body.placing #mainStage .hotspot,body.placing #mainStage .countdown-box{pointer-events:none} .editor-panel{max-width:560px} .rsvp-card{background:#faf9f2;color:#414c34;border-color:#d8ddc9}.rsvp-card h2,.rsvp-close{color:#53623d}.rsvp-action{background:#65734b}.rsvp-action.secondary{background:#e9eddf;color:#465335;border-color:#d0d8c2} .editor-panel button,.editor-panel select,.editor-panel input,.editor-panel textarea{border-color:#b9c2a8;color:#414c34} .editor-panel{color:#414c34} .screen .stage{width:min(100vw,56.25svh);height:auto;aspect-ratio:9/16} .editor-on #mainStage{padding:0}</style><body>  <div class="rsvp-overlay" id="rsvpOverlay" aria-hidden="true">
+    <div class="rsvp-card" role="dialog" aria-modal="true" aria-labelledby="rsvpTitle">
+      <button type="button" class="rsvp-close" id="rsvpClose" aria-label="Fechar">×</button>
+      <h2 id="rsvpTitle">Confirmação de presença</h2>
+      <div id="rsvpChoices"><p>Você poderá celebrar esse momento conosco?</p><button type="button" class="rsvp-action" id="rsvpYes">Vou à festa ✨</button><button type="button" class="rsvp-action secondary" id="rsvpNo">Não vou à festa</button></div>
+      <form id="rsvpForm" hidden><p>Que alegria ter você conosco! Informe os convidados para confirmar sua presença.</p><label for="rsvpCount">Quantidade de pessoas (até 10)</label><select id="rsvpCount" required></select><div id="rsvpNames"></div><p class="rsvp-error" id="rsvpError" role="alert"></p><button type="submit" class="rsvp-action">Confirmar pelo WhatsApp</button><button type="button" class="rsvp-action secondary rsvpBack">Voltar</button></form>
+      <div id="rsvpDecline" hidden><p>Sentiremos sua falta! 💗 Você pode nos avisar pelo WhatsApp.</p><button type="button" class="rsvp-action" id="rsvpDeclineSend">Enviar pelo WhatsApp</button><button type="button" class="rsvp-action secondary rsvpBack">Voltar</button></div>
+      <div id="rsvpDone" hidden><p id="rsvpDoneText"></p><button type="button" class="rsvp-action" id="rsvpDoneClose">Fechar</button></div>
+    </div>
+  </div>
+    <section id="opening" class="screen active" aria-label="Abrir convite">
+      <div class="stage">
+        <img class="art" src="assets/opening.webp" alt="Clique para abrir o convite" width="941" height="1672">
+        <button class="tap-btn" id="tapBtn" type="button" aria-label="Abrir convite">Toque para abrir</button>
+      </div>
+    </section>
+
+    <section id="videoScreen" class="screen" aria-label="Vídeo do convite">
+      <div class="stage"><video id="videoPlayer" src="assets/abertura.mp4" preload="metadata" playsinline webkit-playsinline></video></div>
+      <button class="skip" id="skipBtn" type="button">Pular vídeo</button>
+    </section>
+
+<main id="mainStage" hidden><img src="assets/convite.webp" alt="Convite de casamento"></main>  <div class="editor-panel" id="editorPanel">
+    <div class="editor-drag-handle" id="editorDragHandle">
+      <b>Editor de áreas de clique</b>
+      <button id="centerEditor" type="button" title="Centralizar painel">Centralizar</button>
+    </div>
+    <div class="editor-mini">Arraste o painel pela barra acima. Arraste a área no convite e puxe a bolinha no canto para aumentar/diminuir. Use <b>?editor=1</b> no link para abrir este editor.</div>
+    <div class="editor-row">
+      <select id="areaSelect"></select>
+      <label>L <input id="inpL" type="number" step="0.1"></label>
+      <label>T <input id="inpT" type="number" step="0.1"></label>
+      <label>W <input id="inpW" type="number" step="0.1"></label>
+      <label>H <input id="inpH" type="number" step="0.1"></label>
+    </div>
+    <div class="editor-row"><label><input id="enabled" type="checkbox"> Ativo</label><button id="place">Posicionar com scroll</button><button id="download">Baixar config.js</button><label>Importar <input id="importConfig" type="file" accept=".js,.json" style="width:100%"></label></div>
+    <div class="editor-row">
+      <button id="saveAreas" type="button">Salvar neste navegador</button>
+      <button id="resetAreas" type="button">Resetar</button>
+      <button id="copyAreas" type="button">Copiar código</button>
+      <button id="closeEditor" type="button">Fechar</button>
+    </div>
+    <textarea id="exportBox" readonly placeholder="Aqui aparece o código para colar no config.js e deixar permanente."></textarea>
+  </div>
+
+<button class="edit-open" id="editOpen">Editar áreas</button><div class="copy-toast" id="toast" role="status"></div><script src="config.js"></script><script>const $=id=>document.getElementById(id);let C=structuredClone(window.CONFIG);const labels={counter:'Contagem regressiva',confirm:'Confirmar presença',cerimonia:'Localização da cerimônia',recepcao:'Localização da recepção',album:'Álbum de fotos',pix:'Copiar chave Pix'};const editing=new URLSearchParams(location.search).has('editor'), key='infinito-v6:'+location.pathname;let selected='counter',placing=false;const original=structuredClone(C);if(editing){try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.hotspots)C=saved}catch{}}const stage=$('mainStage');let nodes={};function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();return ok}}function main(){ $('opening').classList.remove('active');$('videoScreen').classList.remove('active');$('videoPlayer').pause();document.body.classList.remove('intro-lock');stage.hidden=false;window.scrollTo(0,0)}$('tapBtn').textContent=C.textos.abrir;$('skipBtn').textContent=C.textos.pularVideo;$('opening').onclick=()=>{if(!C.telas.video)return main();$('opening').classList.remove('active');$('videoScreen').classList.add('active');$('videoPlayer').play().catch(main)};$('skipBtn').onclick=main;$('videoPlayer').onended=main;$('videoPlayer').onerror=()=>{if($('videoScreen').classList.contains('active'))main()};if(editing)main();else document.body.classList.add('intro-lock');
+function action(k){if(k==='confirm')openRsvp();else if(k==='pix'){if(!C.pix.chave)return toast('Chave Pix não configurada');copy(C.pix.chave).then(ok=>toast(ok?'Chave Pix copiada!':'Não foi possível copiar'))}else{const u=C.links[k];if(/^https?:\/\//i.test(u||''))window.open(u,'_blank','noopener');else toast('Link não configurado')}}
+function apply(){for(const [k,n] of Object.entries(nodes)){const v=C.hotspots[k];Object.assign(n.style,{left:v.left+'%',top:v.top+'%',width:v.width+'%',height:v.height+'%'});n.classList.toggle('selected',k===selected)}}function tick(){let n=nodes.counter;if(!n)return;let t=Date.parse(C.contagem.dataEvento);let d=Number.isFinite(t)?Math.max(0,Math.floor((t-Date.now())/1000)):0;const vals=[Math.floor(d/86400),Math.floor(d/3600)%24,Math.floor(d/60)%60,d%60];n.querySelectorAll('.countdown-value').forEach((e,i)=>e.textContent=String(vals[i]).padStart(2,'0'))}function render(){Object.values(nodes).forEach(n=>n.remove());nodes={};for(const k of Object.keys(labels)){if(!C.telas[k])continue;let n=document.createElement(k==='counter'?'div':'button');n.className=k==='counter'?'countdown-box':'hotspot';n.dataset.label=labels[k];n.setAttribute('aria-label',labels[k]);if(k==='counter'){n.style.setProperty('--count-number',C.contagem.corNumero);n.style.setProperty('--count-label',C.contagem.corLegenda);n.innerHTML=['Dias','Horas','Min','Seg'].map(x=>'<div class="countdown-item"><span class="countdown-value">00</span><span class="countdown-label">'+x+'</span></div>').join('')}else n.onclick=()=>{if(!document.body.classList.contains('editor-on'))action(k)};if(editing){let h=document.createElement('span');h.className='resize';n.append(h);n.onpointerdown=e=>{if(!document.body.classList.contains('editor-on')||placing)return;e.preventDefault();selected=k;fill();apply();const v=C.hotspots[k],start={...v},r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,resize=e.target===h;n.setPointerCapture(e.pointerId);let last=e;function move(ev){last=ev;const b=stage.getBoundingClientRect(),dx=(ev.clientX-b.left-x)/b.width*100,dy=(ev.clientY-b.top-y)/b.height*100;if(resize){v.width=Math.max(1,Math.min(100-v.left,start.width+dx));v.height=Math.max(.1,Math.min(100-v.top,start.height+dy))}else{v.left=Math.max(0,Math.min(100-v.width,start.left+dx));v.top=Math.max(0,Math.min(100-v.height,start.top+dy))}apply();fill()}const scroll=()=>move(last);window.addEventListener('scroll',scroll);n.onpointermove=move;n.onpointerup=n.onpointercancel=()=>{window.removeEventListener('scroll',scroll);n.onpointermove=null}}}stage.append(n);nodes[k]=n}apply();tick()}setInterval(tick,1000);
+const fields={inpL:'left',inpT:'top',inpW:'width',inpH:'height'};function fill(){ $('areaSelect').value=selected;$('enabled').checked=C.telas[selected];for(const [id,k] of Object.entries(fields))$(id).value=+C.hotspots[selected][k].toFixed(3)}function code(){return 'window.CONFIG = '+JSON.stringify(C,null,2)+';'}function exportCode(){ $('exportBox').value=code()}if(editing){document.body.classList.add('editor-on','can-edit');for(const [k,v] of Object.entries(labels))$('areaSelect').add(new Option(v,k));$('areaSelect').onchange=()=>{selected=$('areaSelect').value;fill();apply()};$('enabled').onchange=()=>{C.telas[selected]=$('enabled').checked;render()};for(const [id,k] of Object.entries(fields))$(id).onchange=()=>{let v=C.hotspots[selected],n=Number($(id).value);if(!Number.isFinite(n))return;v[k]=Math.max(k==='width'?1:k==='height'?.1:0,Math.min(k==='left'?100-v.width:k==='top'?100-v.height:k==='width'?100-v.left:100-v.top,n));apply();fill()};$('place').onclick=()=>{placing=true;document.body.classList.add('placing');toast('Role e clique no local desejado')};stage.addEventListener('click',e=>{if(!placing)return;e.stopPropagation();const r=stage.getBoundingClientRect(),v=C.hotspots[selected];v.left=Math.max(0,Math.min(100-v.width,(e.clientX-r.left)/r.width*100));v.top=Math.max(0,Math.min(100-v.height,(e.clientY-r.top)/r.height*100));C.telas[selected]=true;placing=false;document.body.classList.remove('placing');render();fill()},true);$('saveAreas').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(C));toast('Áreas salvas neste navegador')}catch{toast('Não foi possível salvar')}};$('resetAreas').onclick=()=>{C=structuredClone(original);localStorage.removeItem(key);render();fill();exportCode()};$('copyAreas').onclick=async()=>{exportCode();$('exportBox').select();toast(await copy(code())?'Código copiado':'Selecione e copie o código')};$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code()],{type:'text/javascript'}));a.download='config.js';a.click()};$('importConfig').onchange=async e=>{try{let s=await e.target.files[0].text();let d=JSON.parse(s.replace(/^\s*window\.CONFIG\s*=\s*/,'').replace(/;\s*$/,''));if(!Object.keys(labels).every(k=>d.hotspots?.[k]&&typeof d.telas?.[k]==='boolean'))throw Error();C=d;render();fill();exportCode()}catch{toast('Configuração inválida')}};$('closeEditor').onclick=()=>{placing=false;document.body.classList.remove('editor-on','placing')};$('editOpen').onclick=()=>document.body.classList.add('editor-on');const panel=$('editorPanel'),handle=$('editorDragHandle');$('centerEditor').onclick=()=>{panel.style.left='12px';panel.style.right='12px';panel.style.top='12px';panel.style.margin='auto'};handle.onpointerdown=e=>{if(e.target.closest('button'))return;const r=panel.getBoundingClientRect(),x=e.clientX,y=e.clientY;handle.setPointerCapture(e.pointerId);handle.onpointermove=a=>{panel.style.margin='0';panel.style.right='auto';panel.style.left=Math.max(0,Math.min(innerWidth-r.width,r.left+a.clientX-x))+'px';panel.style.top=Math.max(0,Math.min(innerHeight-45,r.top+a.clientY-y))+'px'};handle.onpointerup=handle.onpointercancel=()=>handle.onpointermove=null};fill()}render();      const rsvpOverlay = $("rsvpOverlay");
+      const rsvpChoices = $("rsvpChoices"), rsvpForm = $("rsvpForm");
+      const rsvpDecline = $("rsvpDecline"), rsvpDone = $("rsvpDone");
+      const rsvpCount = $("rsvpCount"), rsvpNames = $("rsvpNames");
+      let rsvpLastFocus = null;
+      for(let n=1;n<=10;n++){ const option=document.createElement("option");option.value=n;option.textContent=n+ (n===1?" pessoa":" pessoas");rsvpCount.appendChild(option); }
+      function rsvpPage(page){[rsvpChoices,rsvpForm,rsvpDecline,rsvpDone].forEach(el=>el.hidden=el!==page);}
+      function rsvpRenderNames(){
+        const previous=Array.from(rsvpNames.querySelectorAll("input")).map(el=>el.value);
+        rsvpNames.replaceChildren();
+        for(let i=0;i<Number(rsvpCount.value);i++){
+          const label=document.createElement("label");label.textContent="Nome da pessoa "+(i+1);
+          const input=document.createElement("input");input.type="text";input.required=true;input.maxLength=100;input.autocomplete="name";input.placeholder="Nome completo";input.value=previous[i]||"";
+          label.htmlFor=input.id="rsvpName"+i;rsvpNames.append(label,input);
+        }
+      }
+      function openRsvp(){rsvpLastFocus=document.activeElement;rsvpPage(rsvpChoices);rsvpOverlay.classList.add("open");rsvpOverlay.setAttribute("aria-hidden","false");document.body.classList.add("rsvp-open");$("rsvpClose").focus();}
+      function closeRsvp(){rsvpOverlay.classList.remove("open");rsvpOverlay.setAttribute("aria-hidden","true");document.body.classList.remove("rsvp-open");rsvpLastFocus?.focus();}
+      $("rsvpClose").addEventListener("click",closeRsvp);$("rsvpDoneClose").addEventListener("click",closeRsvp);
+      rsvpOverlay.addEventListener("click",e=>{if(e.target===rsvpOverlay)closeRsvp();});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape"&&rsvpOverlay.classList.contains("open"))closeRsvp();});
+      document.querySelectorAll(".rsvpBack").forEach(b=>b.addEventListener("click",()=>rsvpPage(rsvpChoices)));
+      $("rsvpYes").addEventListener("click",()=>{rsvpCount.value="1";rsvpRenderNames();$("rsvpError").textContent="";rsvpPage(rsvpForm);rsvpCount.focus();});
+      $("rsvpNo").addEventListener("click",()=>rsvpPage(rsvpDecline));
+      rsvpCount.addEventListener("change",rsvpRenderNames);
+      function rsvpSend(message,done){
+        const number=(C.whatsapp.numero||"").replace(/\D/g,"");
+        const link="https://wa.me/"+number+"?text="+encodeURIComponent(message);
+        if(!number){toast("Configure o WhatsApp no config.js");return;} window.open(link,"_blank","noopener,noreferrer"); const tab=true;
+        if(!tab){$("rsvpError").textContent="O navegador bloqueou a nova aba. Permita pop-ups e tente novamente.";return;}
+        $("rsvpDoneText").textContent=done;rsvpPage(rsvpDone);
+      }
+      rsvpForm.addEventListener("submit",e=>{
+        e.preventDefault();const names=Array.from(rsvpNames.querySelectorAll("input")).map(el=>el.value.trim());
+        if(names.some(n=>!n)){ $("rsvpError").textContent="Preencha o nome de todas as pessoas.";return; }
+        const lines=names.map((n,i)=>(i+1)+". "+n).join("\n");
+        rsvpSend("Olá! ✨ Gostaria de confirmar a presença no casamento de "+C.nome+".\n\nQuantidade de pessoas: "+names.length+"\nConvidados:\n"+lines+"\n\nSerá um prazer celebrar esse momento! 💖","Sua confirmação está pronta! Finalize o envio da mensagem na aba do WhatsApp. 💖");
+      });
+      $("rsvpDeclineSend").addEventListener("click",()=>rsvpSend("Olá! 💗 Agradeço muito o convite para o casamento de "+C.nome+", mas infelizmente não poderei comparecer. Desejo uma festa maravilhosa e cheia de momentos especiais!","Sua mensagem está pronta! Finalize o envio na aba do WhatsApp. 💗"));
+
 </script></body></html>
