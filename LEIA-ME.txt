@@ -1,1 +1,6 @@
 V6 — baseada na interface Maria Eduarda. Substitua as quatro mídias provisórias em assets. Configure data, telefone, links e Pix no config.js. Abra ?editor=1, selecione área, clique Posicionar com scroll, role e clique na arte. Arraste ou redimensione pela bolinha. Salvar neste navegador mantém o rascunho apenas no editor. Copiar código ou Baixar config.js exporta o arquivo completo para substituir no GitHub. Resetar apaga rascunho. Editor sem autenticação, não altera o servidor. Preview JPEG 1200x630.
+
+
+V7: musica.ativa true ativa assets/musica.mp3 após o vídeo; botão permite ativar/pausar. Fotos: telas.foto1 até foto6 true/false; adicione assets/foto1.webp até foto6.webp conforme necessário. Posicione pelo editor como as demais áreas. Fotos abrem em modal. Mídias novas não fornecidas; não incluídas. Rascunhos antigos são migrados automaticamente.
+
+Fade de rolagem: animacaoRolagem.ativa true/false; duracao em ms; alturaFaixa como fração da altura da tela. Revelação por faixas da mesma imagem, uma vez por abertura, desativada no editor e em movimento reduzido.

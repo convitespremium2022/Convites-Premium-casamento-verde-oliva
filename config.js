@@ -10,7 +10,13 @@ window.CONFIG = {
     "cerimonia": true,
     "recepcao": true,
     "album": true,
-    "pix": true
+    "pix": true,
+    "foto1": false,
+    "foto2": false,
+    "foto3": false,
+    "foto4": false,
+    "foto5": false,
+    "foto6": false
   },
   "links": {
     "cerimonia": "https://maps.app.goo.gl/GgLgeUwa6nNe5wg58",
@@ -65,6 +71,52 @@ window.CONFIG = {
       "top": 68.26249933242798,
       "width": 69.59999593098958,
       "height": 1.799999713897705
+    },
+    "foto1": {
+      "left": 25,
+      "top": 43,
+      "width": 50,
+      "height": 2
+    },
+    "foto2": {
+      "left": 25,
+      "top": 46,
+      "width": 50,
+      "height": 2
+    },
+    "foto3": {
+      "left": 25,
+      "top": 49,
+      "width": 50,
+      "height": 2
+    },
+    "foto4": {
+      "left": 25,
+      "top": 52,
+      "width": 50,
+      "height": 2
+    },
+    "foto5": {
+      "left": 25,
+      "top": 55,
+      "width": 50,
+      "height": 2
+    },
+    "foto6": {
+      "left": 25,
+      "top": 58,
+      "width": 50,
+      "height": 2
     }
+  },
+  "musica": {
+    "ativa": false,
+    "arquivo": "assets/musica.mp3",
+    "volume": 0.65
+  },
+  "animacaoRolagem": {
+    "ativa": true,
+    "duracao": 650,
+    "alturaFaixa": 0.65
   }
 };
